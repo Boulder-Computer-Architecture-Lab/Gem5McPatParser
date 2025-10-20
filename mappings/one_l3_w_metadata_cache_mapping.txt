@@ -1,0 +1,128 @@
+#                                   Mapping Options:
+#
+# xml_id.hierarcy:stats_line
+#
+#   Pulls the data directly from the stats file and replaces (xml_id) with the data from
+#   stats_line.
+#
+#   e.x:
+#       system.L20.read_accesses:board.cache_hierarchy.l2cache.ReadExReq.accesses::total
+#
+# 
+# xml_id.hierarcy$raw_val
+#
+#   Inserts (raw_val) directly into (xml_id)
+#
+#   e.x:
+#       system.core0.itlb.number_entries$64
+#
+#
+# xml_id.hierarcy:regsum([regex])
+#
+#   Using a given regular expression, values are summed for stats file lines that match the regex.
+#   Multiple regexes can be given in the form of a list and a grand total will be inserted to 
+#   (xml_id)
+#
+#   e.x:
+#       system.core0.dtlb.conflicts:regex_sum([r"dptw_caches.*replacements$"])
+#
+#
+# xml_id.hierarcy:(formula)
+#   e.x:
+#       system.L20.write_accesses:(board.cache_hierarchy.l2cache.overallAccesses::total + board.cache_hierarchy.l2cache.writebacks::total)
+
+# =====  Mappings  ====
+system.total_cycles:regex_max([r".*.numCycles$"])
+system.idle_cycles:regex_max([r".*.idleCycles$"])
+system.busy_cycles:(regex_max([r".*.numCycles$"])-regex_max([r".*.idleCycles$"]))
+
+system.core0.clock_rate:(1/board.clk_domain.clock*1000000)
+system.core0.total_instructions:regex_sum([r".*.core.instsIssued$"])
+system.core0.int_instructions:regex_sum([r"^(?!.*commit).*No_OpClass$", r"^(?!.*commit).*IntAlu$", r"^(?!.*commit).*IntMult$", r"^(?!.*commit).*IntDiv$", r"^(?!.*commit).*IprAccess$",])
+system.core0.fp_instructions:regex_sum([r"^(?!.*commit).*FloatAdd$", r"^(?!.*commit).*FloatCmp$", r"^(?!.*commit).*FloatCvt$", r"^(?!.*commit).*FloatMult$", r"^(?!.*commit).*FloatDiv$", r"^(?!.*commit).*FloatSqrt$",])
+system.core0.branch_instructions:regex_sum([r".*.branchPred.condPredicted$"])
+system.core0.branch_mispredictions:regex_sum([r".*.commit.branchMispredicts$"])
+system.core0.load_instructions:regex_sum([r"^(?!.*commit).*MemRead$",r"^(?!.*commit).*InstPrefetch$",])
+system.core0.store_instructions:regex_sum([r"^(?!.*commit).*MemWrite$"])
+system.core0.committed_instructions:regex_sum([r".*.core.commit.numCommittedDist::total$"])
+system.core0.committed_int_instructions:regex_sum([r"commitStats0\.committedInstType::No_OpClass$",r"commitStats0\.committedInstType::Int(Alu|Mult|Div)$",r"commitStats0\.committedInstType::IprAccess$",])
+system.core0.committed_fp_instructions:regex_sum([r"commitStats0\.committedInstType::(Float(Add|Mult|Div|Cmp|Cvt|Sqrt)|SimdFloat(Add|Alu|Cmp|Cvt|Div|Misc|Mult|MultAcc|MatMultAcc|Sqrt|ReduceAdd|ReduceCmp|Ext))$",])
+system.core0.ROB_reads:regex_sum([r".*.rob.reads$"])
+system.core0.ROB_writes:regex_sum([r".*.rob.writes$"])
+system.core0.rename_reads:regex_sum([r"^(?!.*commit).*rename.intLookups$",])
+system.core0.rename_writes:(regex_sum([r".*.rename.renamedOperands$"]) * regex_sum([r"^(?!.*commit).*rename.intLookups$"]) / regex_sum([r".*.rename.lookups$"]))
+
+
+system.core0.fp_rename_reads:regex_sum([r"^(?!.*commit).*.rename.fpLookups$",])
+system.core0.fp_rename_writes:(regex_sum([r".*.rename.renamedOperands$"]) * regex_sum([r"^(?!.*commit).*.rename.fpLookups$"]) / regex_sum([r".*.rename.lookups$"]))
+
+system.core0.inst_window_reads:regex_sum([r".*.intInstQueueReads$",])
+system.core0.inst_window_writes:regex_sum([r".*.intInstQueueWrites$",])
+system.core0.inst_window_wakeup_accesses:regex_sum([r".*.intInstQueueWakeupAccesses$",])
+system.core0.fp_inst_window_reads:regex_sum([r".*.fpInstQueueReads$",])
+system.core0.fp_inst_window_writes:regex_sum([r".*.fpInstQueueWrites$",])
+system.core0.fp_inst_window_wakeup_accesses:regex_sum([r".*.fpInstQueueWakeupAccesses$",])
+system.core0.int_regfile_reads:regex_sum([r".*.numIntRegReads$",])
+system.core0.int_regfile_writes:regex_sum([r".*.numIntRegWrites$",])
+system.core0.float_regfile_reads:regex_sum([r".*.numFpRegReads$",])
+system.core0.float_regfile_writes:regex_sum([r".*.numFpRegWrites$",])
+system.core0.function_calls:regex_sum([r".*.functionCalls$",])
+system.core0.ialu_accesses:regex_sum([r".*.intAluAccesses$",])
+system.core0.fpu_accesses:regex_sum([r".*.fpAluAccesses$",])
+
+system.core0.itlb.number_entries$64
+system.core0.itlb.total_accesses:regex_sum([r"^.*iptw.*demandAccesses::total$",])
+system.core0.itlb.total_misses:regex_sum([r"^.*iptw.*overallMisses::total\s*\d*$",])
+
+
+system.core0.icache.icache_config:16384,64,2,1,1,2,64,1
+# capacity,block_width, associativity, bank, throughput w.r.t. core clock, latency w.r.t. core clock,output_width, cache policy
+system.core0.icache.read_accesses:regex_sum([r"l1icaches.*ReadReq\.accesses::total$"])
+system.core0.icache.read_misses:regex_sum([r"l1icaches.*missRate::total$"])
+system.core0.icache.conflicts:regex_sum([r"l1icaches.*replacements$"])
+
+system.core0.dtlb.total_accesses:regex_sum([r".*dptw.*demandAccesses::total$"])
+system.core0.dtlb.total_misses:regex_sum([r".*dptw.*overallMissRate::total$"])
+system.core0.dtlb.conflicts:regex_sum([r"dptw_caches.*replacements$"])
+
+system.core0.dcache.dcache_config:32768,64,2,1,1,2,64,1
+# capacity,block_width, associativity, bank, throughput w.r.t. core clock, latency w.r.t. core clock,output_width, cache policy
+system.core0.dcache.read_accesses:regex_sum([r".*dptw.*ReadReq.accesses::total$"])
+system.core0.dcache.write_accesses:regex_sum([r".*l1dcaches.*WriteReq.accesses::total$"])
+system.core0.dcache.read_misses:regex_sum([r".*l1dcaches.*ReadReq.mshrMisses::total$"])
+system.core0.dcache.write_misses:regex_sum([r".*l1dcaches.*WriteReq.mshrMisses::total$"])
+system.core0.dcache.write_misses:regex_sum([r".*l1dcaches.*replacements$"])
+
+system.core0.BTB.read_accesses:regex_sum([r".*branchPred.BTBLookups$"])
+system.core0.BTB.write_accesses:regex_sum([r".*btb.updates::total$"])
+
+system.L20.L2_config:131072,64,8,1,1,20,64,1
+# capacity,block_width, associativity, bank, throughput w.r.t. core clock, latency w.r.t. core clock,output_width, cache policy
+system.L20.clock_rate:clock_rate
+system.L20.read_accesses:board.cache_hierarchy.l2cache.ReadExReq.accesses::total
+system.L20.write_accesses:(board.cache_hierarchy.l2cache.overallAccesses::total + board.cache_hierarchy.l2cache.writebacks::total)
+system.L20.read_misses:board.cache_hierarchy.l2cache.ReadExReq.misses::total
+system.L20.write_misses:(board.memory.secure_memory.l3.overallMisses::total - board.cache_hierarchy.l2cache.ReadExReq.misses::total)
+system.L20.conflicts:board.cache_hierarchy.l2cache.replacements
+
+system.mc.mc_clock:clock_rate
+system.mc.withPHY$2
+system.mc.memory_accesses:(regex_sum([r".*mem_ctrl.*.readReqs$"]) + regex_sum([r".*mem_ctrl.*.writeReqs$"]))
+system.mc.memory_reads:regex_sum([r".*mem_ctrl.*.readReqs$"])
+system.mc.memory_writes:regex_sum([r".*mem_ctrl.*.writeReqs$"])
+
+system.L30.L3_config:262144,64,64,1,1,32,64,1
+system.L30.clock_rate:clock_rate
+system.L30.read_accesses:board.memory.secure_memory.l3.ReadExReq.accesses::total
+system.L30.write_accesses:board.memory.secure_memory.l3.WritebackDirty.accesses::total
+system.L30.read_misses:board.memory.secure_memory.l3.ReadExReq.misses::total
+system.L30.write_misses:(board.memory.secure_memory.l3.overallMisses::total - board.memory.secure_memory.l3.ReadExReq.misses::total)
+system.L30.replacements:board.memory.secure_memory.l3.replacements
+
+system.L31.L3_config:65536,64,4,1,1,2,64,1
+system.L31.clock_rate:clock_rate
+system.L31.read_accesses:board.memory.secure_memory.metadata_requests
+system.L31.write_accesses:board.memory.secure_memory.metadata_requests_llc
+system.L31.read_misses:board.memory.secure_memory.metadata_misses
+system.L31.write_misses:board.memory.secure_memory.metadata_misses_llc
+system.L31.replacements:board.memory.metadata_cache.replacements

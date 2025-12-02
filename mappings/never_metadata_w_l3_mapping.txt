@@ -36,6 +36,10 @@ system.total_cycles:regex_max([r".*.numCycles$"])
 system.idle_cycles:regex_max([r".*.idleCycles$"])
 system.busy_cycles:(regex_max([r".*.numCycles$"])-regex_max([r".*.idleCycles$"]))
 
+system.core0.total_cycles:regex_max([r".*.numCycles$"])
+system.core0.idle_cycles:regex_max([r".*.idleCycles$"])
+system.core0.busy_cycles:(regex_max([r".*.numCycles$"])-regex_max([r".*.idleCycles$"]))
+
 system.core0.clock_rate:(1/board.clk_domain.clock*1000000)
 system.core0.total_instructions:regex_sum([r".*.core.instsIssued$"])
 system.core0.int_instructions:regex_sum([r"^(?!.*commit).*No_OpClass$", r"^(?!.*commit).*IntAlu$", r"^(?!.*commit).*IntMult$", r"^(?!.*commit).*IntDiv$", r"^(?!.*commit).*IprAccess$",])
@@ -111,18 +115,18 @@ system.mc.memory_accesses:(regex_sum([r".*mem_ctrl.*.readReqs$"]) + regex_sum([r
 system.mc.memory_reads:regex_sum([r".*mem_ctrl.*.readReqs$"])
 system.mc.memory_writes:regex_sum([r".*mem_ctrl.*.writeReqs$"])
 
-#system.L30.L3_config:262144,64,64,1,1,32,64,1
-#system.L30.clock_rate:clock_rate
-#system.L30.read_accesses:board.memory.secure_memory.l3.ReadExReq.accesses::total
-#system.L30.write_accesses:board.memory.secure_memory.l3.WritebackDirty.accesses::total
-#system.L30.read_misses:board.memory.secure_memory.l3.ReadExReq.misses::total
-#system.L30.write_misses:(board.memory.secure_memory.l3.overallMisses::total - board.memory.secure_memory.l3.ReadExReq.misses::total)
-#system.L30.replacements:board.memory.secure_memory.l3.replacements
-
-system.L30.L3_config:65536,64,4,1,1,2,64,1
+system.L30.L3_config:262144,64,64,1,1,32,64,1
 system.L30.clock_rate:clock_rate
-system.L30.read_accesses:board.memory.metadata_cache.ReadReq.accesses::total
-system.L30.write_accesses:board.memory.metadata_cache.WriteLineReq.accesses::total
-system.L30.read_misses:board.memory.metadata_cache.ReadReq.misses::total
-system.L30.write_misses:board.memory.metadata_cache.WriteLineReq.misses::total
-system.L30.replacements:board.memory.metadata_cache.replacements
+system.L30.read_accesses:board.memory.secure_memory.l3.ReadSharedReq.accesses::total
+system.L30.write_accesses:board.memory.secure_memory.l3.ReadExReq.accesses::total
+system.L30.read_misses:board.memory.secure_memory.l3.ReadSharedReq.misses::total
+system.L30.write_misses:board.memory.secure_memory.l3.ReadExReq.misses::total
+system.L30.replacements:board.memory.secure_memory.l3.replacements
+
+system.L31.L3_config:65536,64,4,1,1,2,64,1
+system.L31.clock_rate:clock_rate
+system.L31.read_accesses:board.memory.metadata_cache.ReadReq.accesses::total
+system.L31.write_accesses:board.memory.metadata_cache.WriteLineReq.accesses::writebacks
+system.L31.read_misses:board.memory.metadata_cache.ReadReq.misses::total
+system.L31.write_misses:board.memory.metadata_cache.WriteLineReq.misses::total
+system.L31.replacements:board.memory.metadata_cache.replacements

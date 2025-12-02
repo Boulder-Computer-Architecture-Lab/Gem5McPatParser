@@ -273,9 +273,15 @@ def patch_mcpat_file(xml_in, xml_out, dict_map):
                         line = re.sub(r'value="[^"]+"', f'value="{new_val}"', line)
             fout.write(line)
 
-def perform_parse(benchmark, template, dest_dir="mcpat_infiles", flag="always"):
+def perform_parse(
+        benchmark, 
+        template, 
+        dest_dir="mcpat_infiles", 
+        flag="always",
+        benchmark_root="gem5_outputs/sam-runs/{benchmark}-simlarge/{flag}-64KiB-256KiB"
+    ):
     global STATS_FILE
-    benchmark_root = f"gem5_outputs/sam-runs/{benchmark}-simlarge/{flag}-64KiB-256KiB"
+    benchmark_root = benchmark_root.format(benchmark=benchmark, flag=flag)
     mapping = f"{template}_mapping"
 
     parsed = parse_mcpat_file(f"templates/{template}.xml")
@@ -313,6 +319,7 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description="Generate McPAT XMLs from gem5 outputs.")
     parser.add_argument("--benchmark", required=True, help="Benchmark name or 'all' to process all benchmarks.")
+    parser.add_argument("--gem5_output_root", default="gem5_outputs/sam-runs/{benchmark}-simlarge/{flag}-64KiB-256KiB", help="Root directory for gem5 outputs.")
     parser.add_argument("--flag", required=True, help="Flag (e.g., always, never, insecure).")
     parser.add_argument("--template", required=False, help="Template XML name (without .xml).")
     args = parser.parse_args()
@@ -327,6 +334,6 @@ if __name__ == "__main__":
 
     if run_all_benchmarks:
         for benchmark in benchmarks:
-            perform_parse(benchmark, template, dest_dir=f"mcpat_infiles/{flag}", flag=flag)
+            perform_parse(benchmark, template, dest_dir=f"mcpat_infiles/{flag}", flag=flag, benchmark_root=args.gem5_output_root)
     else:
-        perform_parse(benchmark, template, dest_dir=f"mcpat_infiles/{flag}", flag=flag)
+        perform_parse(benchmark, template, dest_dir=f"mcpat_infiles/{flag}", flag=flag, benchmark_root=args.gem5_output_root)

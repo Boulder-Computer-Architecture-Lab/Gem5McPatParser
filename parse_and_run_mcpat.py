@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import time
 
 
-def run_xml_then_mcpat(benchmark, flag, template, gen_script, run_script, num_retries=0):
+def run_xml_then_mcpat(benchmark, flag, template, gen_script, run_script, gem5_output_root, num_retries=0):
     """Run XML generation, then McPAT (only if XML succeeds), for one flag."""
     try:
         print(f"\n[XML] Starting Gem5→McPAT parse for '{flag}'")
@@ -13,7 +13,8 @@ def run_xml_then_mcpat(benchmark, flag, template, gen_script, run_script, num_re
             "python3", gen_script,
             "--benchmark", benchmark,
             "--flag", flag,
-            "--template", template
+            "--template", template,
+            "--gem5_output_root", gem5_output_root
         ]
         xml_result = subprocess.run(gen_cmd, capture_output=True, text=True)
         xml_output = f"\n=== [{flag}] Gem5toMcPAT Result ==={xml_result.stdout}"
@@ -23,7 +24,7 @@ def run_xml_then_mcpat(benchmark, flag, template, gen_script, run_script, num_re
             print(f"[✗] XML generation failed for '{flag}' (exit code {xml_result.returncode}).")
             if num_retries < 5:
                 print(f"Retrying XML generation for '{flag}' (attempt {num_retries + 1}/5)...")
-                run_xml_then_mcpat(benchmark, flag, template, gen_script, run_script, num_retries + 1)
+                run_xml_then_mcpat(benchmark, flag, template, gen_script, run_script, gem5_output_root, num_retries + 1)
             else:
                 print(f"[✗] Max retries reached for XML generation for '{flag}'. Aborting.")
             return flag, False
@@ -58,6 +59,7 @@ def main():
     parser.add_argument("--template", default="one_l3_w_metadata_cache")
     parser.add_argument("--gen_script", default="Gem5McPatParser.py")
     parser.add_argument("--run_script", default="run_all_mcpat_infiles.py")
+    parser.add_argument("--gem5_output_root", default="gem5_outputs/sam-runs/{benchmark}-simlarge/{flag}-64KiB-256KiB", help="Root directory for gem5 outputs.")
     parser.add_argument("--clear", default=True, action="store_true")
     args = parser.parse_args()
 
@@ -74,7 +76,7 @@ def main():
 
     with ThreadPoolExecutor(max_workers=len(flags)) as executor:
         futures = {
-            executor.submit(run_xml_then_mcpat, args.benchmark, flag, args.template, gen_script, run_script): flag
+            executor.submit(run_xml_then_mcpat, args.benchmark, flag, args.template, gen_script, run_script, args.gem5_output_root): flag
             for flag in flags
         }
 
